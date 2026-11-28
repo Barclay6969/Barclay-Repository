@@ -245,7 +245,7 @@
 - Gemeinsame Kontodaten für Neuinstallationen vorbelegt.
 - Domain-Fallback im Startdienst auf serienstream.to angepasst.</news></extension>
 </addon>
-<addon id="plugin.video.xship" version="2026.11.12.174" name="xShip" provider-name="Kusi (Barclay)">
+<addon id="plugin.video.xship" version="2026.11.28.175" name="xShip" provider-name="Kusi (Barclay)">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.requests" />
@@ -277,7 +277,10 @@
       <screenshot>resources/media/screenshot-02.jpg</screenshot>
       <screenshot>resources/media/screenshot-04.jpg</screenshot>
     </assets>
-    <news>2026.11.12.174
+    <news>2026.11.28.175
+- MeineCloud verwendet die neue Domain devideosrc.co. Die bisherige Adresse wird automatisch umgestellt.
+
+2026.11.12.174
 - Trakt-Bewertung nach Filmen und Serien wiederhergestellt.
 - Zuverlässigere Medienerkennung durch vollständige Metadaten und direkte IMDb-ID-Übergabe.
 
