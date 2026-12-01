@@ -245,7 +245,7 @@
 - Gemeinsame Kontodaten für Neuinstallationen vorbelegt.
 - Domain-Fallback im Startdienst auf serienstream.to angepasst.</news></extension>
 </addon>
-<addon id="plugin.video.xship" version="2026.11.28.175" name="xShip" provider-name="Kusi (Barclay)">
+<addon id="plugin.video.xship" version="2026.12.01.176" name="xShip" provider-name="Kusi (Barclay)">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.requests" />
@@ -277,7 +277,10 @@
       <screenshot>resources/media/screenshot-02.jpg</screenshot>
       <screenshot>resources/media/screenshot-04.jpg</screenshot>
     </assets>
-    <news>2026.11.28.175
+    <news>2026.12.01.176
+- VixStream: Filme und Serien starten wieder. Der Abruf der HLS-Playlist wurde korrigiert.
+
+2026.11.28.175
 - MeineCloud verwendet die neue Domain devideosrc.co. Die bisherige Adresse wird automatisch umgestellt.
 
 2026.11.12.174

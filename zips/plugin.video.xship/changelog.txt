@@ -1,3 +1,6 @@
+2026.12.01.176
+- VixStream: Filme und Serien starten wieder. Der Abruf der HLS-Playlist wurde korrigiert.
+
 2026.11.28.175
 - MeineCloud verwendet die neue Domain devideosrc.co. Die bisherige Adresse wird automatisch umgestellt.
 
