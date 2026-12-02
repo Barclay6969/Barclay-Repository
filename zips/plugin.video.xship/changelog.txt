@@ -1,3 +1,7 @@
+2026.12.02.178
+- KinoGer: Filmsuche und Serienerkennung verbessert. Quellen werden der gewählten Staffel und Folge zugeordnet.
+- Kellerkino ist neu als Filmquelle verfügbar.
+
 2026.12.01.176
 - VixStream: Filme und Serien starten wieder. Der Abruf der HLS-Playlist wurde korrigiert.
 
