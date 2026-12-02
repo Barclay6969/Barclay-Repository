@@ -1,0 +1,268 @@
+--- a/plugin.video.xship/addon.xml
++++ b/plugin.video.xship/addon.xml
+@@ -1,4 +1,4 @@
+ <?xml version='1.0' encoding='UTF-8'?>
+-<addon id="plugin.video.xship" version="2026.12.01.176" name="xShip" provider-name="Kusi (Barclay)">
++<addon id="plugin.video.xship" version="2026.12.02.178" name="xShip" provider-name="Kusi (Barclay)">
+   <requires>
+     <import addon="xbmc.python" version="3.0.0" />
+@@ -32,5 +32,9 @@
+       <screenshot>resources/media/screenshot-04.jpg</screenshot>
+     </assets>
+-    <news>2026.12.01.176
++    <news>2026.12.02.178
++- KinoGer: Filmsuche und Serienerkennung verbessert. Quellen werden der gewählten Staffel und Folge zugeordnet.
++- Kellerkino ist neu als Filmquelle verfügbar.
++
++2026.12.01.176
+ - VixStream: Filme und Serien starten wieder. Der Abruf der HLS-Playlist wurde korrigiert.
+ 
+--- a/plugin.video.xship/changelog.txt
++++ b/plugin.video.xship/changelog.txt
+@@ -1,2 +1,6 @@
++2026.12.02.178
++- KinoGer: Filmsuche und Serienerkennung verbessert. Quellen werden der gewählten Staffel und Folge zugeordnet.
++- Kellerkino ist neu als Filmquelle verfügbar.
++
+ 2026.12.01.176
+ - VixStream: Filme und Serien starten wieder. Der Abruf der HLS-Playlist wurde korrigiert.
+--- a/plugin.video.xship/resources/settings.xml
++++ b/plugin.video.xship/resources/settings.xml
+@@ -99,5 +99,9 @@
+         <setting id="provider.huhu.health" label="HealthStatus" type="text" default="ok" visible="false"/>
+         <setting type="sep"/>
+-<setting id="provider.kinoger" type="bool" label="KINOGER   |   [B][COLOR blue]Filme &amp; Serien[/COLOR][/B]" default="true" />
++<setting id="provider.kellerkino" type="bool" label="KELLERKINO   |   [B][COLOR blue]Filme[/COLOR][/B]" default="true" />
++        <setting id="provider.kellerkino.domain" label="Aktuelle Domain (änderbar)" type="text" default="kellerkino.com" />
++        <setting id="provider.kellerkino.priority" label="Provider Priorität (je kleiner um so höher die Priorität)" type="text" default="50" />
++        <setting id="provider.kellerkino.health" label="HealthStatus" type="text" default="ok" visible="false"/>
++        <setting id="provider.kinoger" type="bool" label="KINOGER   |   [B][COLOR blue]Filme &amp; Serien[/COLOR][/B]" default="true" />
+         <setting id="provider.kinoger.domain" label="Aktuelle Domain (änderbar)" type="text" default="kinoger.com" />
+         <setting id="provider.kinoger.priority" label="Provider Priorität (je kleiner um so höher die Priorität)" type="text" default="50" />
+--- a/plugin.video.xship/scrapers/scrapers_source/de/kinoger.py
++++ b/plugin.video.xship/scrapers/scrapers_source/de/kinoger.py
+@@ -1,13 +1,14 @@
+ # -*- coding: UTF-8 -*-
++from html import unescape
++from urllib.parse import urljoin
+ import ast
+ import re
+ from resources.lib.control import getSetting, urlparse
+ from resources.lib.requestHandler import cRequestHandler
+-from resources.lib.domain_manager import resolve_domain
+-from scrapers.modules import dom_parser, cleantitle, source_utils
++from scrapers.modules import cleantitle, source_utils
+ from resources.lib import log_utils, hoster_compat
+ 
+ SITE_IDENTIFIER = 'kinoger'
+-SITE_DOMAIN = 'kinoger.beer'
++SITE_DOMAIN = 'kinoger.com'
+ SITE_NAME = 'KINOGER'
+ DOOD_DOMAINS = ('dood.sbs','dood.re','dood.cx','dood.la','dood.so','dood.pm','dood.to','dood.watch')
+@@ -34,9 +35,6 @@
+         self.priority = getSetting('provider.' + SITE_IDENTIFIER + '.priority', 100)
+         self.language = ['de']
+-        # KinoGer: feste aktuelle Domain verwenden. Der globale DomainManager
+-        # liefert aktuell noch kinoger.com und wuerde kinoger.beer sonst ueberschreiben.
+         self.domain = SITE_DOMAIN
+         self.base_link = 'https://' + self.domain
+-        self.search_link = self.base_link + '/index.php?do=search&subaction=search&search_start=1&full_search=0&result_from=1&titleonly=3&story=%s'
+         self.sources = []
+ 
+@@ -54,27 +52,27 @@
+     def _find_page(self, titles, year, season):
+         wanted = [cleantitle.get(x) for x in titles or [] if x]
+-        years = [str(year), str(int(year) + 1)] if not season else ['']
++        years = {str(year), str(int(year) + 1)} if str(year).isdigit() else set()
+         for title in titles or []:
+             try:
+-                req = cRequestHandler(self.search_link % title)
+-                req.removeBreakLines(False); req.removeNewLines(False)
+-                req.cacheTime = 60 * 60 * 12
+-                html = req.request()
+-                blocks = dom_parser.parse_dom(html, 'div', attrs={'class':'title'})
+-                anchors = dom_parser.parse_dom(blocks, 'a')
+-                for item in anchors:
+-                    try:
+-                        href = item.attrs['href']; text = item.content
+-                        parsed = re.findall(r'(.*?)\((\d+)', text)
+-                        if not parsed: continue
+-                        name, found_year = parsed[0]
+-                        clean = cleantitle.get(name)
+-                        if season:
+-                            if 'staffel' in clean and any(key in clean for key in wanted):
+-                                return href
+-                        elif any(key in clean for key in wanted) and found_year in years:
+-                            return href
+-                    except Exception:
++                form = dict(do='search', subaction='search', story=title, titleonly='3', submit='submit')
++                html = cRequestHandler(self.base_link + '/', method='POST', data=form).request() or ''
++                blocks = re.split(r'class="title"', html)[1:]
++                for block in blocks:
++                    link = re.search(r'<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)</a>', block)
++                    if not link:
+                         continue
++                    parsed = re.match(r'(.*?)\s*\((\d{4})\)', unescape(link[2]))
++                    if not parsed:
++                        continue
++                    name, found_year = parsed.groups()
++                    series = 'staffel' in name.lower() or re.search(r'text-align:\s*right;?"[^>]*>\s*(?:<b>\s*)?S\d', block, re.I)
++                    if bool(season) != bool(series):
++                        continue
++                    name = re.split(r'\s*[-–:]?\s*Staffel\s+\d', name, flags=re.I)[0]
++                    aliases = [name]
++                    if season:
++                        aliases.append(re.split(r'\s+[-–]\s+|:\s+', name, maxsplit=1)[0])
++                    if any(cleantitle.get(alias) in wanted for alias in aliases) and (season or not years or found_year in years):
++                        return urljoin(self.base_link, unescape(link[1]))
+             except Exception:
+                 continue
+@@ -83,4 +81,5 @@
+     def run(self, titles, year, season=0, episode=0, imdb='', hostDict=None):
+         self.sources = []
++        season = int(season or 0)
+         page = self._find_page(titles, year, season)
+         if not page:
+@@ -91,5 +90,5 @@
+             html = req.request()
+             qualities = re.findall(r'title="Stream.(.+?)"', html)
+-            links = re.findall(r'.show.+?,(\[\[.+?\]\])', html)
++            links = re.findall(r'\b\w+\.show\(\s*\d+\s*,\s*(\[\[.*?\]\])\s*[,)]', html, re.S)
+             if not links:
+                 return self.sources
+@@ -99,22 +98,29 @@
+                 try:
+                     table = ast.literal_eval(block)
+-                    url = str(table[sidx][eidx]).strip()
+-                    if not url:
+-                        continue
+-                    host = _host(url)
+-                    quality = self._quality(qualities[idx] if idx < len(qualities) else '')
+-                    display = host
+-                    if hoster_compat.is_supported_host(host):
+-                        display = hoster_compat.display_name(host)
++                    if season:
++                        candidates = [table[sidx][eidx]]
+                     else:
+-                        valid, known = source_utils.is_host_valid(url, hostDict)
+-                        if valid and known:
+-                            display = known
+-                    if host == 'kinoger.be' and '$$' not in url:
+-                        url += '$$https://kinoger.beer/'
+-                    url = _rewrite_dood(url)
+-                    self.sources.append({'source': display or host, 'quality': quality, 'language':'de',
+-                                         'url': url, 'direct': False, 'priority': int(self.priority),
+-                                         'prioHoster': 100})
++                        candidates = [entry for row in table for entry in row]
++                    for entry in candidates:
++                        url = str(entry).strip()
++                        if not url.startswith(('https://', 'http://')):
++                            continue
++                        host = _host(url)
++                        if host in ('youtube.com', 'www.youtube.com', 'youtu.be'):
++                            continue
++                        quality = self._quality(qualities[idx] if idx < len(qualities) else '')
++                        display = host
++                        if hoster_compat.is_supported_host(host):
++                            display = hoster_compat.display_name(host)
++                        else:
++                            valid, known = source_utils.is_host_valid(url, hostDict)
++                            if valid and known:
++                                display = known
++                        if host in ('kinoger.be', 'kinoger.re') and '$$' not in url:
++                            url += '$$' + self.base_link + '/'
++                        url = _rewrite_dood(url)
++                        self.sources.append({'source': display or host, 'quality': quality, 'language':'de',
++                                             'url': url, 'direct': False, 'priority': int(self.priority),
++                                             'prioHoster': 100})
+                 except Exception:
+                     continue
+--- a/plugin.video.xship/service.py
++++ b/plugin.video.xship/service.py
+@@ -6,5 +6,5 @@
+ import xbmcvfs as _xship_xbmcvfs
+ 
+-_XSHIP_CHANGELOG_BUILD = '2026.12.01.176'
++_XSHIP_CHANGELOG_BUILD = '2026.12.02.178'
+ _XSHIP_LOG_PREFIX = '[xShip Changelog]'
+ 
+@@ -220,8 +220,8 @@
+                 continue
+ 
+-            # KinoGer moved from kinoger.com to kinoger.beer.
++            # Use the domain shipped in the KinoGer scraper.
+             # Ignore stale saved overrides for this provider.
+             if provider == 'kinoger':
+-                forced_domain = 'kinoger.beer'
++                forced_domain = source_domain
+                 key = 'provider.%s.domain' % provider
+                 current_kinoger = _normalize_provider_domain(getSetting(key, ''))
+--- /dev/null
++++ b/plugin.video.xship/scrapers/scrapers_source/de/kellerkino.py
+@@ -0,0 +1,66 @@
++# -*- coding: utf-8 -*-
++import re
++from html import unescape
++from urllib.parse import quote, urljoin, urlsplit
++
++from resources.lib.control import getSetting
++from resources.lib.requestHandler import cRequestHandler
++from scrapers.modules import cleantitle
++
++SITE_IDENTIFIER = 'kellerkino'
++SITE_DOMAIN = 'kellerkino.com'
++SITE_NAME = 'Kellerkino'
++
++
++def _search_term(title):
++    if not re.search(r"[&'’]", title):
++        return title
++    groups = re.split(r"(?:^|\s)\S*[&'’]\S*(?:\s|$)", title)
++    groups = [part.strip() for part in groups if re.search(r'\w', part)]
++    return max(groups or re.findall(r'\w+', title), key=len, default=title)
++
++
++class source:
++    def __init__(self):
++        self.priority = int(getSetting('provider.kellerkino.priority', 50))
++        self.language = ['de']
++        self.domain = SITE_DOMAIN
++        self.base_link = 'https://' + self.domain
++
++    def run(self, titles, year, season=0, episode=0, imdb='', hostDict=None):
++        if int(season or 0) or int(episode or 0):
++            return []
++        wanted = {cleantitle.get(title) for title in titles if title}
++        for title in dict.fromkeys(filter(None, titles)):
++            url = self.base_link + '/search/' + quote(_search_term(title), safe='') + '/'
++            listing = cRequestHandler(url).request() or ''
++            for card in re.findall(r'<article class="movie-card[^"]*"[^>]*>(.*?)</article>', listing, re.S):
++                link = re.search(r'<h2>\s*<a href="([^"]+)"[^>]*>(.*?)</a>', card, re.S)
++                if not link:
++                    continue
++                name = unescape(re.sub('<[^>]+>', '', link[2])).strip()
++                date = re.search(r'<span>\s*(\d{4})\s*</span>', card)
++                if cleantitle.get(name) not in wanted or (year and date and str(year) != date[1]):
++                    continue
++                page = urljoin(self.base_link, unescape(link[1]))
++                detail = cRequestHandler(page, caching=False).request() or ''
++                sources = []
++                seen = set()
++                for panel in detail.split('data-nfo-player-panel="')[1:]:
++                    frame = re.search(r'<iframe\b[^>]*\bsrc="(https?://[^"]+)"', panel)
++                    if not frame:
++                        continue
++                    target = unescape(frame[1])
++                    host = urlsplit(target).hostname or ''
++                    if target in seen or any(host == h or host.endswith('.' + h) for h in ('youtube.com', 'youtu.be', 'youtube-nocookie.com')):
++                        continue
++                    seen.add(target)
++                    label = re.search(r'data-nfo-player-label="([^"]+)"', panel)
++                    sources.append(dict(source=unescape(label[1]) if label else host, quality='720p',
++                                        language='de', url=target, direct=False, priority=self.priority, prioHoster=100))
++                if sources:
++                    return sources
++        return []
++
++    def resolve(self, url):
++        return url

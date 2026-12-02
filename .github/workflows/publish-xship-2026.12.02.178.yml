@@ -1,0 +1,30 @@
+name: Publish xShip 2026.12.02.178 KinoGer und Kellerkino
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-xship-2026.12.02.178.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build verified KinoGer und Kellerkino and update Kodi index
+        run: python3 tools/publish_xship_2026_12_02_178.py
+      - name: Publish repository and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "Barclay Repo Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add zips/plugin.video.xship/plugin.video.xship-2026.12.02.178.zip zips/plugin.video.xship/changelog.txt zips/addons.xml zips/addons.xml.md5
+          if ! git diff --cached --quiet; then
+            git commit -m "Release xShip 2026.12.02.178: KinoGer und Kellerkino"
+            git push origin HEAD:main
+          fi
+          if ! gh release view xship-2026.12.02.178 >/dev/null 2>&1; then
+            gh release create xship-2026.12.02.178 zips/plugin.video.xship/plugin.video.xship-2026.12.02.178.zip --target "$(git rev-parse HEAD)" --title "xShip 2026.12.02.178 – KinoGer und Kellerkino" --notes "KinoGer: Filmsuche und Serienerkennung verbessert. Kellerkino ist neu als Filmquelle verfügbar."
+          fi
