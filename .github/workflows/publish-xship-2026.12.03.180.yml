@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build verified FlixiTV and update Kodi index
-        run: python3 tools/publish_xship_2026.12.03.180.py
+        run: python3 tools/publish_xship_2026_12_03_180.py
       - name: Publish repository and GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
