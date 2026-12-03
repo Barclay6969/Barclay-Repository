@@ -1,0 +1,175 @@
+--- a/plugin.video.xship/addon.xml
++++ b/plugin.video.xship/addon.xml
+@@ -1,5 +1,5 @@
+ <?xml version='1.0' encoding='UTF-8'?>
+-<addon id="plugin.video.xship" version="2026.12.02.178" name="xShip" provider-name="Kusi (Barclay)">
++<addon id="plugin.video.xship" version="2026.12.03.180" name="xShip" provider-name="Kusi (Barclay)">
+   <requires>
+     <import addon="xbmc.python" version="3.0.0" />
+     <import addon="script.module.requests" />
+@@ -31,7 +31,10 @@
+       <screenshot>resources/media/screenshot-02.jpg</screenshot>
+       <screenshot>resources/media/screenshot-04.jpg</screenshot>
+     </assets>
+-    <news>2026.12.02.178
++    <news>2026.12.03.180
++- FlixiTV ist neu als Quelle für Filme und Serien verfügbar. Die Wiedergabe lässt sich mit InputStream FFmpeg Direct sauber stoppen.
++
++2026.12.02.178
+ - KinoGer: Filmsuche und Serienerkennung verbessert. Quellen werden der gewählten Staffel und Folge zugeordnet.
+ - Kellerkino ist neu als Filmquelle verfügbar.
+ 
+--- a/plugin.video.xship/changelog.txt
++++ b/plugin.video.xship/changelog.txt
+@@ -1,3 +1,6 @@
++2026.12.03.180
++- FlixiTV ist neu als Quelle für Filme und Serien verfügbar. Die Wiedergabe lässt sich mit InputStream FFmpeg Direct sauber stoppen.
++
+ 2026.12.02.178
+ - KinoGer: Filmsuche und Serienerkennung verbessert. Quellen werden der gewählten Staffel und Folge zugeordnet.
+ - Kellerkino ist neu als Filmquelle verfügbar.
+--- a/plugin.video.xship/resources/lib/player.py
++++ b/plugin.video.xship/resources/lib/player.py
+@@ -224,7 +224,19 @@
+                     log_utils.log('[HLS-PREBUFFER] detection/startup failed; original playback path', log_utils.LOGWARNING)
+             # HLS UND DASH komplett ueber InputStream Adaptive (wie 0.9er).
+             # ISA-Auto-Install passiert beim Kodi-Start im service.py, nicht hier.
+-            if use_adaptive:
++            if (
++                source and source.get('provider') == 'flixitv'
++                and xbmc.getCondVisibility('System.HasAddon(inputstream.ffmpegdirect)')
++            ):
++                item.setProperty('inputstream', 'inputstream.ffmpegdirect')
++                item.setProperty('inputstream.ffmpegdirect.open_mode', 'ffmpeg')
++                item.setProperty('inputstream.ffmpegdirect.is_realtime_stream', 'false')
++                item.setMimeType('video/mp4')
++                item.setContentLookup(False)
++                if strhdr:
++                    url += '|' + strhdr
++                log_utils.log('[FlixiTV] MP4 via InputStream FFmpeg Direct', log_utils.LOGINFO)
++            elif use_adaptive:
+                 item.setProperty("inputstream", "inputstream.adaptive")
+                 item.setProperty('inputstream.adaptive.config', '{"ssl_verify_peer":false}')
+                 if '.mpd' in url:
+--- a/plugin.video.xship/resources/lib/sources.py
++++ b/plugin.video.xship/resources/lib/sources.py
+@@ -816,7 +816,7 @@
+ 
+     def _safe_media_probe_url(self, source):
+         url = source.get('url')
+-        if not url:
++        if not url or source.get('provider') == 'flixitv':
+             return None
+         if source.get('direct') is True:
+             return url
+--- a/plugin.video.xship/resources/settings.xml
++++ b/plugin.video.xship/resources/settings.xml
+@@ -102,6 +102,10 @@
+         <setting id="provider.kellerkino.domain" label="Aktuelle Domain (änderbar)" type="text" default="kellerkino.com" />
+         <setting id="provider.kellerkino.priority" label="Provider Priorität (je kleiner um so höher die Priorität)" type="text" default="50" />
+         <setting id="provider.kellerkino.health" label="HealthStatus" type="text" default="ok" visible="false"/>
++        <setting id="provider.flixitv" type="bool" label="FLIXITV   |   [B][COLOR blue]Filme[/COLOR] &amp; [COLOR orange]Serien[/COLOR][/B]" default="true" />
++        <setting id="provider.flixitv.domain" label="Aktuelle Domain (änderbar)" type="text" default="flixitv-stream.eu" />
++        <setting id="provider.flixitv.priority" label="Provider Priorität (je kleiner um so höher die Priorität)" type="text" default="50" />
++        <setting id="provider.flixitv.health" label="HealthStatus" type="text" default="ok" visible="false"/>
+         <setting id="provider.kinoger" type="bool" label="KINOGER   |   [B][COLOR blue]Filme &amp; Serien[/COLOR][/B]" default="true" />
+         <setting id="provider.kinoger.domain" label="Aktuelle Domain (änderbar)" type="text" default="kinoger.com" />
+         <setting id="provider.kinoger.priority" label="Provider Priorität (je kleiner um so höher die Priorität)" type="text" default="50" />
+--- /dev/null
++++ b/plugin.video.xship/scrapers/scrapers_source/de/flixitv.py
+@@ -0,0 +1,95 @@
++# -*- coding: utf-8 -*-
++"""FlixiTV provider, adapted from xStream's GPL-3.0 sites/flixitv.py."""
++import re
++from html import unescape
++from urllib.parse import urlencode, urlsplit
++
++from resources.lib.control import getSetting
++from resources.lib.requestHandler import cRequestHandler
++from scrapers.modules import cleantitle
++
++SITE_IDENTIFIER = 'flixitv'
++SITE_DOMAIN = 'flixitv-stream.eu'
++SITE_NAME = 'FlixiTV'
++
++_CARD = re.compile(r'<a href="/serie/?\?v=([A-Za-z0-9]+)" class="card-link">(.*?)</a>', re.S)
++_IMAGE = re.compile(r'<img[^>]*\balt="([^"]*)"')
++_YEAR = re.compile(r'\s*\((\d{4})(?:\s*-\s*\d{2,4})?\)\s*$')
++_EPISODE = re.compile(
++    r'<a href="/watch/?\?v=([A-Za-z0-9]+)" class="link-light">\s*(\d+)\s*</a>'
++)
++_PLAYER = re.compile(r'<iframe[^>]+src="(https?://[^"/]+/video/embed/[0-9a-f]{32}/[^"]+)"')
++_QUALITY = re.compile(r'[._-](2160|1080|720|480)p[._-]', re.I)
++_SOURCE = re.compile(r'<source[^>]+src="(https?://[^"]+)"[^>]*type="video/mp4"')
++
++
++class source:
++    def __init__(self):
++        self.language = ['de']
++        self.priority = int(getSetting('provider.flixitv.priority', 50))
++        self.domain = getSetting('provider.flixitv.domain', SITE_DOMAIN)
++        self.base_link = 'https://' + self.domain
++        self.catalog = self.base_link + '/serie/'
++
++    def run(self, titles, year, season=0, episode=0, imdb='', hostDict=None):
++        season, episode = int(season or 0), int(episode or 0)
++        is_series = bool(season or episode)
++        wanted = {cleantitle.get(title) for title in titles if title}
++        seen_queries = set()
++        seen_titles = set()
++
++        for title in filter(None, titles):
++            query = max((part.strip() for part in re.split(r"[’‘'&]", title)), key=len)
++            if len(query) < 3 or query.casefold() in seen_queries:
++                continue
++            seen_queries.add(query.casefold())
++            listing = cRequestHandler(
++                self.catalog, caching=False, method='POST', data={'srh': query}
++            ).request() or ''
++            for token, card in _CARD.findall(listing):
++                image = _IMAGE.search(card)
++                if not image or token in seen_titles:
++                    continue
++                name = unescape(image[1]).strip()
++                date = _YEAR.search(name)
++                if date:
++                    name = name[:date.start()]
++                if cleantitle.get(name) not in wanted or (year and date and str(year) != date[1]):
++                    continue
++
++                labels = [part.strip() for part in re.split(r'<[^>]+>', card) if part.strip()]
++                card_is_series = bool(labels) and ('Folge' in labels[-1] or 'Serie' in labels[-1])
++                if card_is_series != is_series:
++                    continue
++                seen_titles.add(token)
++                detail = '%s?v=%s&s=%d' % (self.catalog, token, season if is_series else 1)
++                episodes = _EPISODE.findall(cRequestHandler(detail, caching=False).request() or '')
++                watch_id = next(
++                    (watch_id for watch_id, number in episodes if not is_series or int(number) == episode),
++                    None,
++                )
++                if not watch_id:
++                    continue
++                watch = self.base_link + '/watch/?v=' + watch_id
++                page = cRequestHandler(watch, caching=False).request() or ''
++                sources = []
++                for embed in dict.fromkeys(map(unescape, _PLAYER.findall(page))):
++                    quality = _QUALITY.search(embed)
++                    sources.append(dict(
++                        source=urlsplit(embed).hostname.split('.')[0],
++                        quality={'2160': '4K'}.get(quality[1], quality[1] + 'p') if quality else '',
++                        language='de', url=embed, direct=True, priority=self.priority, prioHoster=100,
++                    ))
++                if sources:
++                    return sources
++        return []
++
++    def resolve(self, url):
++        request = cRequestHandler(url, caching=False, preserve_url=True)
++        user_agent = cRequestHandler.RandomUA()
++        request.addHeaderEntry('User-Agent', user_agent)
++        match = _SOURCE.search(request.request() or '')
++        if match:
++            headers = urlencode({'Referer': url, 'User-Agent': user_agent})
++            return unescape(match[1]) + '|' + headers
++        return None
