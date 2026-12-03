@@ -1,3 +1,6 @@
+2026.12.03.180
+- FlixiTV ist neu als Quelle für Filme und Serien verfügbar. Die Wiedergabe lässt sich mit InputStream FFmpeg Direct sauber stoppen.
+
 2026.12.02.178
 - KinoGer: Filmsuche und Serienerkennung verbessert. Quellen werden der gewählten Staffel und Folge zugeordnet.
 - Kellerkino ist neu als Filmquelle verfügbar.
