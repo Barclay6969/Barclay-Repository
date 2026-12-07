@@ -1,0 +1,85 @@
+name: Publish Terror Lite 1.1.42 actor filmography fix
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-terror-1-1-42.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify approved ZIP
+        run: |
+          python3 - <<'PY'
+          import hashlib, re, ast
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          from xml.etree import ElementTree as ET
+          sha=lambda b: hashlib.sha256(b).hexdigest()
+          base='skin.terror.lite/'
+          folder=Path('zips/skin.terror.lite')
+          src=folder/'skin.terror.lite-1.1.41.zip'
+          dst=folder/'skin.terror.lite-1.1.42.zip'
+          with ZipFile(src) as z:
+              files={n:z.read(n) for n in z.namelist()}
+              infos=z.infolist()
+          def replace(s,a,b):
+              assert s.count(a)==1, a
+              return s.replace(a,b)
+          n=base+'16x9/DialogVideoInfo.xml'
+          s=files[n].decode()
+          for tag,tail,neg in [('include','HiddenActorList',False),('onclick','SetFocus(50)',True),('onclick','SetFocus(90050)',False),('ondown','50',True),('ondown','90050',False),('include','DefaultActorList',True),('include','CustomActorList',False)]:
+              old='!System.HasAddon(script.extendedinfo)' if neg else 'System.HasAddon(script.extendedinfo)'
+              new='!System.HasAddon(script.extendedinfo) + !System.HasAddon(plugin.video.themoviedb.helper)' if neg else '[System.HasAddon(script.extendedinfo) | System.HasAddon(plugin.video.themoviedb.helper)]'
+              s=replace(s,f'<{tag} condition="{old}">{tail}</{tag}>',f'<{tag} condition="{new}">{tail}</{tag}>')
+          files[n]=s.encode()
+          n=base+'16x9/Includes_CommonValues.xml'
+          s=files[n].decode()
+          for action in ['SetProperty(ActorID,$PARAM[CastListItemID])','SetProperty(ActorName,$INFO[Container(50).ListItemAbsolute($PARAM[CastListItemID]).Label])','ActivateWindow(1129)']:
+              s=replace(s,f'<onclick>{action}</onclick>',f'<onclick condition="!System.HasAddon(plugin.video.themoviedb.helper)">{action}</onclick>')
+          s=replace(s,'<onclick condition="!System.HasAddon(plugin.video.themoviedb.helper)">ActivateWindow(1129)</onclick>','<onclick condition="!System.HasAddon(plugin.video.themoviedb.helper)">ActivateWindow(1129)</onclick>\n\t\t\t\t<onclick condition="System.HasAddon(plugin.video.themoviedb.helper)">RunScript(special://skin/resources/lib/actor_filmography.py)</onclick>')
+          files[n]=s.encode()
+          n=base+'addon.xml'
+          s=files[n].decode()
+          s=replace(s,'version="1.1.41"','version="1.1.42"')
+          s=replace(s,'<news>1.1.41','<news>1.1.42 TEST: Open online movie and TV acting credits from the regular cast panel using TMDb Helper; retain native cast when Helper is unavailable. 1.1.41')
+          files[n]=s.encode()
+          files[base+'resources/lib/actor_filmography.py']="\"\"\"Open online acting credits for the selected native cast member.\"\"\"\nimport json\nimport re\nfrom urllib.parse import urlencode, quote, urlsplit, parse_qs\n\nimport xbmc\nimport xbmcgui\n\nBASE = \"plugin://plugin.video.themoviedb.helper/?\"\n\n\ndef label(key):\n    return (xbmc.getInfoLabel(key) or \"\").strip()\n\n\ndef uri(**params):\n    return BASE + urlencode(params, quote_via=quote)\n\n\ndef lookup(name):\n    # The search directory exposes the actual TMDb person ID in its callback.\n    request = {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"Files.GetDirectory\",\n               \"params\": {\"directory\": uri(info=\"search\", tmdb_type=\"person\",\n                                           query=name), \"media\": \"files\"}}\n    result = json.loads(xbmc.executeJSONRPC(json.dumps(request)))\n    matches = []\n    for item in result.get(\"result\", {}).get(\"files\", []):\n        if item.get(\"label\", \"\").strip().casefold() != name.casefold():\n            continue\n        path = item.get(\"file\", \"\")\n        parts = urlsplit(path)\n        if parts.scheme != \"plugin\" or parts.netloc != \"plugin.video.themoviedb.helper\":\n            continue\n        params = parse_qs(parts.query)\n        ident = params.get(\"tmdb_id\", [\"\"])[0]\n        if re.fullmatch(r\"[0-9]+\", ident):\n            matches.append(ident)\n    ids = list(dict.fromkeys(matches))\n    return ids[0] if len(ids) == 1 else None\n\n\ndef main():\n    name = label(\"Container(90050).ListItem.Label\")\n    if not name:\n        return\n    try:\n        try:\n            ident = lookup(name)\n        except Exception as exc:\n            xbmc.log(\"[TerrorLite] Person lookup: {}\".format(exc), xbmc.LOGWARNING)\n            ident = None\n        # When the name is ambiguous or no ID is exposed, let the user select\n        # the correct person in TMDb Helper instead of choosing a namesake.\n        target = (uri(info=\"stars_in_both\", tmdb_type=\"person\", tmdb_id=ident)\n                  if ident else uri(info=\"search\", tmdb_type=\"person\", query=name))\n        xbmc.executebuiltin(\"Dialog.Close(MovieInformation)\")\n        xbmc.sleep(150)\n        xbmc.executebuiltin('ActivateWindow(Videos,\"' + target + '\",return)')\n    except Exception as exc:\n        xbmc.log(\"[TerrorLite] Actor filmography: {}\".format(exc), xbmc.LOGWARNING)\n        xbmcgui.Dialog().notification(\"TerrorLite\", \"Schauspielersuche fehlgeschlagen\")\n\n\nif __name__ == \"__main__\":\n    main()\n".encode()
+          manifest=sha(''.join(n+'\t'+sha(files[n])+'\n' for n in sorted(files)).encode())
+          assert manifest=='018189bd248397ff4896e18151abda2a299cf49d01f8d7680f3f61dce5b62a3a',manifest
+          for n,b in files.items():
+              if n.endswith('.xml'): ET.fromstring(b)
+              if n==base+'resources/lib/actor_filmography.py': ast.parse(b)
+          with ZipFile(dst,'w',compression=ZIP_DEFLATED) as z:
+              for info in infos: z.writestr(info,files[info.filename])
+              z.writestr(base+'resources/lib/actor_filmography.py',files[base+'resources/lib/actor_filmography.py'])
+          with ZipFile(dst) as z:
+              assert z.testzip() is None
+              assert {n:z.read(n) for n in z.namelist()}==files
+          index=Path('zips/addons.xml')
+          before=index.read_bytes()
+          pattern=rb'<addon\b(?=[^>]*\bid="skin\.terror\.lite")[^>]*>.*?</addon>'
+          matches=list(re.finditer(pattern,before,flags=re.S))
+          assert len(matches)==1
+          m=matches[0]
+          assert ET.fromstring(m.group()).get('version') in ('1.1.41','1.1.42')
+          entry=re.sub(rb'<\?xml[^?]*\?>\s*',b'',files[base+'addon.xml']).strip()
+          after=before[:m.start()]+entry+before[m.end():]
+          old={e.get('id'):ET.tostring(e) for e in ET.fromstring(before)}
+          new={e.get('id'):ET.tostring(e) for e in ET.fromstring(after)}
+          assert old.keys()==new.keys() and all(old[k]==new[k] for k in old if k!='skin.terror.lite')
+          index.write_bytes(after)
+          Path('zips/addons.xml.md5').write_text(hashlib.md5(after).hexdigest())
+          print('PASS: all ZIP members match approved 1.1.42; index validated')
+          PY
+      - name: Publish
+        run: |
+          git config user.name 'Barclay Repo Bot'
+          git config user.email 'actions@users.noreply.github.com'
+          git add zips/skin.terror.lite/skin.terror.lite-1.1.42.zip zips/addons.xml zips/addons.xml.md5
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Release Terror Lite 1.1.42 actor filmography fix [skip ci]'
+          git push origin HEAD:main
