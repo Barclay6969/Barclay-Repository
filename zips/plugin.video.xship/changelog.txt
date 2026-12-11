@@ -1,3 +1,7 @@
+2026.12.11.182
+- BurningSeries ist standardmässig als Serienquelle aktiviert und wird bei bestehenden Installationen einmalig eingeschaltet.
+- Provider-Priorität: BurningSeries wird direkt nach SerienStream eingeordnet.
+
 2026.12.03.180
 - FlixiTV ist neu als Quelle für Filme und Serien verfügbar. Die Wiedergabe lässt sich mit InputStream FFmpeg Direct sauber stoppen.
 
