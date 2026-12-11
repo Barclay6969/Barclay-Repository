@@ -245,7 +245,7 @@
 - Gemeinsame Kontodaten für Neuinstallationen vorbelegt.
 - Domain-Fallback im Startdienst auf serienstream.to angepasst.</news></extension>
 </addon>
-<addon id="plugin.video.xship" version="2026.12.03.180" name="xShip" provider-name="Kusi (Barclay)">
+<addon id="plugin.video.xship" version="2026.12.11.182" name="xShip" provider-name="Kusi (Barclay)">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.requests" />
@@ -277,7 +277,15 @@
       <screenshot>resources/media/screenshot-02.jpg</screenshot>
       <screenshot>resources/media/screenshot-04.jpg</screenshot>
     </assets>
-    <news>2026.12.03.180
+    <news>2026.12.11.182
+- Private Testversion: einmalige Übernahme der benötigten Einstellungen; übrige Einstellungen bleiben erhalten.
+- BurningSeries wird nach SerienStream eingeordnet.
+
+2026.12.11.181
+- BurningSeries ist standardmässig als Serienquelle aktiviert und wird bei bestehenden Installationen einmalig eingeschaltet.
+- Provider-Priorität: BurningSeries wird direkt nach SerienStream eingeordnet.
+
+2026.12.03.180
 - FlixiTV ist neu als Quelle für Filme und Serien verfügbar. Die Wiedergabe lässt sich mit InputStream FFmpeg Direct sauber stoppen.
 
 2026.12.02.178
