@@ -106,6 +106,25 @@ def latest_skin_entries():
     return [re.sub(r"<\?xml[^?]*\?>\s*", "", candidates[-1][1])]
 
 
+def latest_module_entries():
+    """Publish the latest explicitly approved AutoCompletion package, when present."""
+    addon_id = "script.module.autocompletion"
+    addon_dir = os.path.join(ZIPS_DIR, addon_id)
+    if not os.path.isdir(addon_dir):
+        return []
+    candidates = []
+    for fn in os.listdir(addon_dir):
+        if not re.fullmatch(r"script\.module\.autocompletion-\d+(?:\.\d+)+\.zip", fn):
+            continue
+        text, version = addon_xml_from_zip(os.path.join(addon_dir, fn), addon_id)
+        if text and version and fn == f"{addon_id}-{version}.zip":
+            candidates.append((version_key(version), text))
+    if not candidates:
+        return []
+    candidates.sort(key=lambda item: item[0])
+    return [re.sub(r"<\?xml[^?]*\?>\s*", "", candidates[-1][1])]
+
+
 def gather_entries():
     entries = []
 
@@ -120,6 +139,7 @@ def gather_entries():
     entries.extend(latest_video_entries())
     # Include the latest Terror-Lite skin without dropping any video/service entries.
     entries.extend(latest_skin_entries())
+    entries.extend(latest_module_entries())
     # Keep service add-ons in the catalogue when rebuilding.
     for service_dir in sorted(os.listdir(ADDONS_DIR)):
         if service_dir.startswith("service."):
