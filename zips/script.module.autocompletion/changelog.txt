@@ -1,0 +1,38 @@
+2.1.5
+- Set TMDb as search provider once on first autocomplete use, including existing installations.
+- Preserve manual provider choices after migration and explicit language preferences.
+- Google and TMDb search implementations unchanged.
+
+2.1.4
+- Bundled distributor-supplied TMDb application read access; optional personal override.
+- Initialize unconfigured provider and language defaults to TMDb and German once.
+- Preserve explicitly stored provider/language choices and Google search fix.
+
+2.1.3
+- Optional direct TMDb API search using a personal read access token.
+- Filter films and TV only, retain localized titles, deduplicate and cache results.
+- Preserve Google fix and existing Helper fallback without a configured token.
+
+2.1.2 (2026-12-22)
+- TMDb Helper search integration (movies and TV shows only).
+- Fix Google JSONP parsing; HTTPS and bounded HTTP timeout.
+- Deduplicate titles, preserve hidden-input protection, exact result limit.
+
+1.1.2
+
+- move some stuff out of this lib (to the places they belong to)
+
+1.1.1
+
+- fix wrong reference to extendedinfo script
+
+1.1.0
+
+- No results when keyboard with hidden input is active
+- big code rework
+- added bing as provider
+- fixed localdict provider
+
+1.0.0
+
+- Initial release

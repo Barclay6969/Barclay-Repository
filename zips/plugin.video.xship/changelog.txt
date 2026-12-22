@@ -1,4 +1,13 @@
+2026.12.22.183
+- AutoCompletion 2.1.5: TMDb wird bei der ersten Suchanfrage einmalig als Standard gesetzt.
+- Google bleibt als Alternative verfuegbar.
+- Keine Aenderungen an der xShip-Such- oder Wiedergabelogik.
+
 2026.12.11.182
+- Private Testversion: einmalige Übernahme der benötigten Einstellungen; übrige Einstellungen bleiben erhalten.
+- BurningSeries wird nach SerienStream eingeordnet.
+
+2026.12.11.181
 - BurningSeries ist standardmässig als Serienquelle aktiviert und wird bei bestehenden Installationen einmalig eingeschaltet.
 - Provider-Priorität: BurningSeries wird direkt nach SerienStream eingeordnet.
 

@@ -245,7 +245,7 @@
 - Gemeinsame Kontodaten für Neuinstallationen vorbelegt.
 - Domain-Fallback im Startdienst auf serienstream.to angepasst.</news></extension>
 </addon>
-<addon id="plugin.video.xship" version="2026.12.11.182" name="xShip" provider-name="Kusi (Barclay)">
+<addon id="plugin.video.xship" version="2026.12.22.183" name="xShip" provider-name="Kusi (Barclay)">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.requests" />
@@ -253,6 +253,7 @@
     <import addon="script.module.resolveurl" version="5.1.100" />
     <import addon="inputstream.adaptive" />
     <import addon="script.module.pydevd" optional="true" />
+    <import addon="script.module.autocompletion" version="2.1.5" />
   </requires>
   <extension point="xbmc.python.pluginsource" library="default.py">
     <provides>video</provides>
@@ -277,7 +278,12 @@
       <screenshot>resources/media/screenshot-02.jpg</screenshot>
       <screenshot>resources/media/screenshot-04.jpg</screenshot>
     </assets>
-    <news>2026.12.11.182
+    <news>2026.12.22.183
+- AutoCompletion 2.1.5: TMDb wird bei der ersten Suchanfrage einmalig als Standard gesetzt.
+- Google bleibt als Alternative verfuegbar.
+- Keine Aenderungen an der xShip-Such- oder Wiedergabelogik.
+
+2026.12.11.182
 - Private Testversion: einmalige Übernahme der benötigten Einstellungen; übrige Einstellungen bleiben erhalten.
 - BurningSeries wird nach SerienStream eingeordnet.
 
@@ -703,4 +709,21 @@ xShip – Changelog
     </extension>
 </addon>
 
+<addon id="script.module.autocompletion" name="AutoCompletion library" version="2.1.5" provider-name="Philipp Temminghoff (phil65), bbaronSVK, finkleandeinhorn, berkhornet">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0" />
+        <import addon="script.module.requests" version="2.9.1"/>
+    </requires>
+    <extension point="xbmc.python.module" library="lib" />
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Module providing some AutoCompletion functions</summary>
+        <description lang="en_GB">Module providing some AutoCompletion functions. This product uses the TMDB API but is not endorsed or certified by TMDB.</description>
+        <platform>all</platform>
+        <license>GPL-2.0-or-later</license>
+        <source>https://github.com/finkleandeinhorn/script.module.autocompletion</source>
+        <assets>
+            <icon>icon.png</icon>
+        </assets>
+    </extension>
+</addon>
 </addons>
