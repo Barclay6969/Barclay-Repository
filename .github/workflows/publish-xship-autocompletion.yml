@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'zips/script.module.autocompletion/script.module.autocompletion-2.1.5.zip'
+      - 'tools/publish_xship_autocompletion.py'
+      - '.github/workflows/publish-xship-autocompletion.yml'
   workflow_dispatch:
 permissions:
   contents: write
