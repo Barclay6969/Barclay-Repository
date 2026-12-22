@@ -3,6 +3,7 @@
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import hashlib
+from copy import copy
 import re
 import xml.etree.ElementTree as ET
 
@@ -106,7 +107,7 @@ def main():
             with ZipFile(tmp, "w", ZIP_DEFLATED) as dest:
                 for item in source.infolist():
                     data = manifest.encode("utf-8") if item.filename == manifest_name else changelog if item.filename == changelog_name else source.read(item.filename)
-                    dest.writestr(item, data)
+                    dest.writestr(copy(item), data)
             with ZipFile(tmp) as dest:
                 require(dest.testzip() is None and dest.namelist() == source.namelist(), "Output ZIP integrity failure")
                 changed = [name for name in source.namelist() if source.read(name) != dest.read(name)]
