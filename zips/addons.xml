@@ -245,7 +245,7 @@
 - Gemeinsame Kontodaten für Neuinstallationen vorbelegt.
 - Domain-Fallback im Startdienst auf serienstream.to angepasst.</news></extension>
 </addon>
-<addon id="plugin.video.xship" version="2026.12.22.183" name="xShip" provider-name="Kusi (Barclay)">
+<addon id="plugin.video.xship" version="2026.12.23.185" name="xShip" provider-name="Kusi (Barclay)">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.requests" />
@@ -278,7 +278,20 @@
       <screenshot>resources/media/screenshot-02.jpg</screenshot>
       <screenshot>resources/media/screenshot-04.jpg</screenshot>
     </assets>
-    <news>2026.12.22.183
+    <news>2026.12.23.185 – Neu bei xShip: FilmFrei24
+
+Ab sofort durchsucht xShip auch FilmFrei24 nach Filmen und Serien. Sucht wie gewohnt nach einem Film oder wählt eine Serienfolge aus.
+
+• Ist der Titel bei FilmFrei24 verfügbar, erscheint die Quelle mit Priorität 1 ganz oben in der Liste.
+• Bei Serien berücksichtigt xShip direkt die gewählte Staffel und Folge.
+• Die Wiedergabe startet in Kodi. Für HLS-Streams nutzt xShip eure bisherige Puffereinstellung.
+
+FilmFrei24 ist bereits aktiviert. Die Priorität könnt ihr jederzeit unter «Indexseiten (DE)» ändern.
+
+Viel Spass beim Schauen!
+Kusi (Barclay)
+
+2026.12.22.183
 - AutoCompletion 2.1.5: TMDb wird bei der ersten Suchanfrage einmalig als Standard gesetzt.
 - Google bleibt als Alternative verfuegbar.
 - Keine Aenderungen an der xShip-Such- oder Wiedergabelogik.
