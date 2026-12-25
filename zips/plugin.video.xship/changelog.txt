@@ -1,3 +1,15 @@
+2026.12.23.186 – FlixFilm+ für Filme und Serien
+
+Ab sofort sucht xShip auch bei FlixFilm+ nach euren Filmen und Serien. FlixFilm+ ist bereits aktiviert.
+
+• Bei Serien sucht xShip direkt nach der gewählten Staffel und Folge.
+• Ist ein passender Stream verfügbar, findet ihr ihn unter FlixFilm+ mit dem Hoster Byse.
+
+Falls Byse nicht startet, aktualisiert bitte ResolveURL in Kodi. Die Korrektur für Byse ist im aktuellen ResolveURL enthalten.
+
+Viel Spass beim Schauen!
+Kusi (Barclay)
+
 2026.12.23.185 – Neu bei xShip: FilmFrei24
 
 Ab sofort durchsucht xShip auch FilmFrei24 nach Filmen und Serien. Sucht wie gewohnt nach einem Film oder wählt eine Serienfolge aus.
