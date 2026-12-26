@@ -245,7 +245,7 @@
 - Gemeinsame Kontodaten für Neuinstallationen vorbelegt.
 - Domain-Fallback im Startdienst auf serienstream.to angepasst.</news></extension>
 </addon>
-<addon id="plugin.video.xship" version="2026.12.23.186" name="xShip" provider-name="Kusi (Barclay)">
+<addon id="plugin.video.xship" version="2026.12.26.188" name="xShip" provider-name="Kusi (Barclay)">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.requests" />
@@ -278,7 +278,22 @@
       <screenshot>resources/media/screenshot-02.jpg</screenshot>
       <screenshot>resources/media/screenshot-04.jpg</screenshot>
     </assets>
-    <news>2026.12.23.186 – FlixFilm+ für Filme und Serien
+    <news>2026.12.26.188 – Kellerkino für Filme und Serien
+
+Bei Kellerkino findet ihr wieder Filmquellen. Neu könnt ihr auch Serien direkt über die gewünschte Staffel und Folge aufrufen.
+
+• xShip übernimmt die neue Adresse kellerkino.to automatisch und berücksichtigt eure manuell eingestellte Domain.
+• Bei passenden Weiterleitungen erkennt xShip künftige Domainwechsel.
+• Auch bei FlixFilm+ sucht xShip zusätzlich nach dem Kurztitel einer Serie.
+
+Viel Spass beim Schauen!
+Kusi (Barclay)
+
+2026.12.25.187 – FlixFilm+ – Seriensuche
+
+Bei Serien mit deutschem Untertitel sucht xShip zusätzlich nach dem Kurztitel. Staffel und Folge werden direkt im Link mitgegeben.
+
+2026.12.23.186 – FlixFilm+ für Filme und Serien
 
 Ab sofort sucht xShip auch bei FlixFilm+ nach euren Filmen und Serien. FlixFilm+ ist bereits aktiviert.
 

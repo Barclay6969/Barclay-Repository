@@ -1,3 +1,18 @@
+2026.12.26.188 – Kellerkino für Filme und Serien
+
+Bei Kellerkino findet ihr wieder Filmquellen. Neu könnt ihr auch Serien direkt über die gewünschte Staffel und Folge aufrufen.
+
+• xShip übernimmt die neue Adresse kellerkino.to automatisch und berücksichtigt eure manuell eingestellte Domain.
+• Bei passenden Weiterleitungen erkennt xShip künftige Domainwechsel.
+• Auch bei FlixFilm+ sucht xShip zusätzlich nach dem Kurztitel einer Serie.
+
+Viel Spass beim Schauen!
+Kusi (Barclay)
+
+2026.12.25.187 – FlixFilm+ – Seriensuche
+
+Bei Serien mit deutschem Untertitel sucht xShip zusätzlich nach dem Kurztitel. Staffel und Folge werden direkt im Link mitgegeben.
+
 2026.12.23.186 – FlixFilm+ für Filme und Serien
 
 Ab sofort sucht xShip auch bei FlixFilm+ nach euren Filmen und Serien. FlixFilm+ ist bereits aktiviert.
