@@ -1,3 +1,7 @@
+2026.12.28.191 – SerienStream und YouTube
+
+Die bisherigen Voreinstellungen sind wieder enthalten. Bereits eingetragene eigene Zugangsdaten bleiben erhalten. Bitte Kodi nach dem Update neu starten.
+
 2026.12.28.190 – Aus xShip wird BarcStream
 
 Willkommen bei BarcStream, meinem Streaming-Add-on für Kodi!
