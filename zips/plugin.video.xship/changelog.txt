@@ -1,15 +1,14 @@
-2026.12.26.188 – Kellerkino für Filme und Serien
+2026.12.28.190 – Aus xShip wird BarcStream
 
-Bei Kellerkino findet ihr wieder Filmquellen. Neu könnt ihr auch Serien direkt über die gewünschte Staffel und Folge aufrufen.
+Willkommen bei BarcStream, meinem Streaming-Add-on für Kodi!
+Neues Design, eigene Menüsymbole und die gewohnten Funktionen. Der bisherige xShip-Player wird bei unterstützten TMDb-Helper-Konfigurationen automatisch auf BarcStream_byKusi umgestellt.
+Viel Spass beim Streamen! Euer Kusi
 
-• xShip übernimmt die neue Adresse kellerkino.to automatisch und berücksichtigt eure manuell eingestellte Domain.
-• Bei passenden Weiterleitungen erkennt xShip künftige Domainwechsel.
-• Auch bei FlixFilm+ sucht xShip zusätzlich nach dem Kurztitel einer Serie.
+2026.12.26.188 – Kellerkino (Testversion)
 
-Viel Spass beim Schauen!
-Kusi (Barclay)
+Kellerkino unterstützt jetzt Filme und Serien. Die Suche berücksichtigt die eingestellte Domain und ordnet Quellen der gewählten Staffel und Folge zu.
 
-2026.12.25.187 – FlixFilm+ – Seriensuche
+2026.12.25.187 – FlixFilm+ (Serientest)
 
 Bei Serien mit deutschem Untertitel sucht xShip zusätzlich nach dem Kurztitel. Staffel und Folge werden direkt im Link mitgegeben.
 
