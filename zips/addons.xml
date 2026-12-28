@@ -245,7 +245,7 @@
 - Gemeinsame Kontodaten für Neuinstallationen vorbelegt.
 - Domain-Fallback im Startdienst auf serienstream.to angepasst.</news></extension>
 </addon>
-<addon id="plugin.video.xship" version="2026.12.28.191" name="BarcStream" provider-name="Kusi (Barclay)">
+<addon id="plugin.video.xship" version="2026.12.28.192" name="BarcStream" provider-name="Kusi (Barclay)">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.requests" />
@@ -275,9 +275,15 @@
       <banner>resources/barcstream/banner.png</banner>
       <clearlogo>resources/barcstream/clearlogo.png</clearlogo>
     </assets>
-    <news>2026.12.28.191 – SerienStream und YouTube
+    <news>2026.12.28.192 – Schneller zur passenden Quelle
 
-Die bisherigen Voreinstellungen sind wieder enthalten. Bereits eingetragene eigene Zugangsdaten bleiben erhalten. Bitte Kodi nach dem Update neu starten.</news>
+• Filme starten mit einer kürzeren Suche. Sobald genügend deutsche Treffer vorliegen, wartet BarcStream nicht mehr auf jede einzelne Indexseite.
+• Pro Indexseite erscheinen bis zu fünf Quellen. Deutsch und 4K haben Vorrang. Die Medienprüfung bleibt aktiv.
+• Moflix, MeineCloud, Movie4K und Filmo prüfen die Quellen gezielter. Langsame Hoster wie FireFreeStream werden bei der Auswahl aufgelöst.
+• Bei Serien startet SerienStream zuerst und kann während der Medienprüfung noch Treffer nachliefern.
+
+Viel Spass beim Schauen!
+Euer Kusi</news>
   </extension>
 </addon>
 <addon id="plugin.video.youtube" name="YouTube" version="7.4.4+barclay.1" provider-name="anxdpanic, bromix, MoojMidge">
